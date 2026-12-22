@@ -1,0 +1,20 @@
+{
+  "name": "alexandre-kovalchuk-team-marketplace",
+  "owner": {
+    "name": "Alexandre Kovalchuk Team",
+    "email": "ЗАМІНИ-НА-РОЗСИЛКУ@example.com",
+    "url": "https://github.com/Alexandre-Kovalchuk/alexandre-kovalchuk-team-marketplace"
+  },
+  "plugins": [
+    {
+      "name": "env-guard",
+      "source": "./plugins/env-guard",
+      "description": "Blocks Claude from reading or editing .env files and from editing generated build output.",
+      "version": "1.0.0",
+      "category": "security",
+      "tags": ["security", "secrets", "env", "hooks"],
+      "author": { "name": "Alexandre Kovalchuk Team" },
+      "strict": true
+    }
+  ]
+}

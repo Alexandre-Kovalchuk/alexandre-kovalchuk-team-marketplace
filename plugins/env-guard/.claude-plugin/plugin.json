@@ -1,0 +1,8 @@
+{
+  "name": "env-guard",
+  "version": "1.0.0",
+  "description": "Blocks Claude from reading or editing .env files and from editing generated build output.",
+  "author": { "name": "Alexandre Kovalchuk Team" },
+  "keywords": ["security", "secrets", "env", "hooks"],
+  "license": "MIT"
+}

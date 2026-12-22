@@ -1,0 +1,49 @@
+name: validate-plugins
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  static-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate marketplace.json and version sync
+        run: |
+          python3 - <<'PY'
+          import json, re
+          m = json.load(open('.claude-plugin/marketplace.json'))
+          assert 'name' in m and 'owner' in m and 'plugins' in m
+          for p in m['plugins']:
+              for k in ('name', 'source', 'description', 'version', 'category', 'tags', 'strict'):
+                  assert k in p, (p.get('name'), 'missing', k)
+              assert re.match(r'^\d+\.\d+\.\d+$', p['version']), p
+              if p['source'].startswith('./'):
+                  pj = json.load(open(p['source'] + '/.claude-plugin/plugin.json'))
+                  assert pj['name'] == p['name'], ('name mismatch', p['name'], pj['name'])
+                  assert pj['version'] == p['version'], ('version mismatch', p['name'], p['version'], pj['version'])
+          print('OK', len(m['plugins']), 'plugins')
+          PY
+  plugin-validate:
+    runs-on: ubuntu-latest
+    needs: static-validate
+    strategy:
+      matrix:
+        plugin: [env-guard]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Claude Code CLI (native, stable channel)
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash -s stable
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Show CLI version
+        run: claude --version
+      - name: Validate plugin manifest (no auth)
+        run: claude plugin validate ./plugins/${{ matrix.plugin }}
+      - name: Hook isolation test
+        run: |
+          H=./plugins/${{ matrix.plugin }}/hooks/env_guard.py
+          echo '{"tool_name":"Edit","tool_input":{"file_path":".env"}}' | python3 $H && exit 1 || test $? -eq 2
+          echo '{"tool_name":"Edit","tool_input":{"file_path":"src/app.ts"}}' | python3 $H
+          echo '{}' | python3 $H
+          echo "hook OK"
